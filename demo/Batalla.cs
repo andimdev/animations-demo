@@ -19,7 +19,7 @@ public partial class Batalla : Node3D
 	/// Ataques que no salen en la demo (ya están terminados y siguen en el catálogo y en el código).
 	/// Edítalo en el inspector para volver a mostrarlos.
 	/// </summary>
-	[Export] public string[] OcultosEnDemo = { "lanzallamas", "trueno", "rayo_hielo" };
+	[Export] public string[] OcultosEnDemo = { "lanzallamas", "trueno", "rayo_hielo", "impactrueno", "ascuas", "tornado" };
 
 	private System.Collections.Generic.List<InfoAtaque> _enDemo;
 	private System.Collections.Generic.List<InfoAtaque> EnDemo => _enDemo ??=

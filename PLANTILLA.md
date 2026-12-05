@@ -128,6 +128,19 @@ Sin olvidar el `[Ataque(...)]` encima de la clase (punto 0).
   aura morada aditiva (`aura_sombra.gdshader`). Dale a la tiniebla `SortingOffset` mayor que al aura para
   que el núcleo quede negro y el aura brille solo por el borde. Los arcos violetas son `RayoElectrico`
   con energía baja (≈2·K) y halo estrecho, o se comen la oscuridad. Se disuelve con el parámetro `disolver`.
+- **Bicho**: cortes rápidos y limpios. Un tajo es un quad que mira a la cámara (`zarpazo.gdshader`,
+  instancia con `giro` y `revelado`) colocado delante del rival del lado de la cámara. Si el ataque
+  tiene varios golpes seguidos, deja el `Impacto` para el último (pon los golpes en el `Viaje`): el
+  destello de daño del juego tapa lo que pase en ese instante.
+- **Veneno**: lodo y líquidos con materiales iluminados (`lodo_toxico`, `charco_toxico` de
+  `veneno/comun`) para que brillen húmedos; pegotes con `gota_lodo`. El hedor es humo verde oliva y
+  morado que sube despacio. Nada de neón: el verde tóxico va solo en burbujas, vetas y el borde corrosivo.
+- **Planta**: muchas piezas sólidas (hojas, pétalos, semillas) que siguen trayectorias propias no son
+  partículas: van en un único `MultiMesh` que el script mueve cada fotograma (curvas cúbicas, giro
+  sobre sí mismas) con `hoja.gdshader` de `planta/comun`. Las estelas y estallidos de cada pieza son
+  emisores pequeños que se reciclan, como en A Bocajarro.
+- **Luz del golpe**: cuando muchos golpes caen seguidos, limita la luz acumulada (≈1,5·K): si no, el
+  rival se ve como un bloque blanco o de color.
 
 ## 6. Texturas (opcional)
 

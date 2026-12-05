@@ -9,10 +9,11 @@ sin simulación de fluidos, pensados para un fan game por turnos. Incluye una ba
 2. Pulsa **Build** (el martillo, arriba a la derecha) o directamente **F5**: compila y abre `demo/batalla.tscn`.
 3. En la batalla:
    - Los botones salen solos del catálogo, agrupados por tipo. Ahora: **1** Tri Ataque (Normal),
-     **2** Ascuas (Fuego), **3** Impactrueno (Eléctrico), **4** A Bocajarro (Lucha), **5** Tornado
-     (Volador) y **6** Bola Sombra (Fantasma). Las teclas 1..9 siguen el orden de los botones.
-   - Lanzallamas, Trueno y Rayo Hielo siguen en el catálogo y en el juego, pero la demo los oculta con
-     la lista `OcultosEnDemo` de `Batalla` (se puede editar desde el inspector del nodo de la batalla).
+     **2** Hoja Mágica (Planta), **3** A Bocajarro (Lucha), **4** Bomba Fango (Veneno), **5** Tijera X
+     (Bicho) y **6** Bola Sombra (Fantasma). Las teclas 1..9 siguen el orden de los botones.
+   - Lanzallamas, Trueno, Rayo Hielo, Impactrueno, Ascuas y Tornado siguen en el catálogo y en el juego,
+     pero la demo los oculta con la lista `OcultosEnDemo` de `Batalla` (se puede editar desde el
+     inspector del nodo de la batalla).
    - Cada ataque sortea **tamaño, intensidad y velocidad entre 1 y 2** (se muestran arriba).
    - **Rival CPU** (activado por defecto): el cilindro elige solo. Desactívalo para controlar a los dos.
    - **C** hace que el próximo Trueno sea crítico (solo si quitas "trueno" de `OcultosEnDemo`).
@@ -72,6 +73,9 @@ public partial class Trueno : AtaqueEnFases { ... }
 | A Bocajarro | ancho de las ráfagas, estallidos y polvo | brillo, chispas, luz y sacudida (25..40 golpes siempre) | la andanada entera dura menos |
 | Tri Ataque | bola de la boca, grosor de los haces, explosiones | brillo de la bola y los haces, partículas, luz | carga, salida de los haces y choque más rápidos |
 | Bola Sombra | bola, esfera de tiniebla, jirones | arcos violetas, motas, chispas, luz | formación, disparo y disolución más rápidos |
+| Tijera X | largo de los zarpazos, destello, explosión | brillo, chispas, motas, luz | los dos zarpazos y el estallido más rápidos |
+| Bomba Fango | bomba, salpicadura, charco y hedor | pegotes, goteo, gas, burbujas | formación, lanzamiento y evaporación más rápidos |
+| Hoja Mágica | hojas, órbita de levitación, polvo | motas psíquicas, brillo de las estelas y estallidos (30..50 hojas siempre) | levitación, salva y vuelo más rápidos |
 | Tornado | alto y ancho del embudo, polvo, envergadura de las alas | densidad del polvo y de los escombros, opacidad | aleteo, giro y disolución más rápidos |
 
 ## Crear ataques nuevos
@@ -104,6 +108,9 @@ ataques/
       <ataque>/             un ataque: su .cs, su .tscn y sus shaders propios
     normal/
       tri_ataque/           TriAtaque.cs, TriAtaque.tscn, nucleo_inestable.gdshader, haz_tri.gdshader
+    planta/
+      comun/                hoja.gdshader (hoja afilada para MultiMesh, con borde de brillo psíquico)
+      hoja_magica/          HojaMagica.cs, HojaMagica.tscn
     fuego/
       comun/                bola_fuego.gdshader (bola de fuego que se estira en cola)
       ascuas/               Ascuas.cs, Ascuas.tscn
@@ -116,6 +123,12 @@ ataques/
                             TomaDeTierra.cs (la descarga baja al suelo y repta por el terreno)
       impactrueno/          Impactrueno.cs, Impactrueno.tscn
       trueno/               Trueno.cs, Trueno.tscn, nube.gdshader
+    veneno/
+      comun/                lodo_toxico.gdshader (bola de lodo viscosa, iluminada), gota_lodo.gdshader
+                            (pegotes y gotas en partículas), charco_toxico.gdshader (charco corrosivo)
+      bomba_fango/          BombaFango.cs, BombaFango.tscn
+    bicho/
+      tijera_x/             TijeraX.cs, TijeraX.tscn, zarpazo.gdshader
     lucha/
       a_bocajarro/          ABocajarro.cs, ABocajarro.tscn, rafaga_golpe.gdshader, impacto_golpe.gdshader
     volador/
@@ -180,6 +193,19 @@ id igual que la carpeta del ataque. Las carpetas de los otros tipos se crean cua
   gran velocidad dejando jirones, estalla contra el rival (fogonazo violeta, onda, chispas), lo sumerge
   en una esfera de tiniebla con arcos que reptan por ella y al final la esfera se disuelve en una
   explosión de partículas oscuras, trozos negros y motas que flotan.
+- **Tijera X**: animación sencilla. Las garras se cargan de luz verde frente al lanzador; dos zarpazos en
+  media luna (con dos garras finas a los lados) se dibujan uno tras otro y se cruzan en X delante del
+  rival; la X suelta un destello verde claro y una explosión ligera de energía verde. El `Impacto`
+  llega con ese estallido, no con el primer zarpazo.
+- **Bomba Fango**: pegotes de lodo llegan y se funden en una bomba verde amarronada que crece a
+  borbotones, tiembla como gelatina, gotea y echa vapor; sale lanzada con un arco corto, goteando,
+  revienta contra el rival (pegotes que salpican, lodo que resbala por el cuerpo) y se derrama en un
+  charco que burbujea, corroe su borde y suelta un hedor verde y morado que se queda flotando mientras
+  el charco se evapora. Es la única con materiales iluminados (lodo húmedo que refleja las luces).
+- **Hoja Mágica** (tipo Planta): un aura psíquica rosa levanta entre 30 y 50 hojas afiladas que
+  levitan girando alrededor del lanzador; salen en salva y cada una persigue al rival por su propia
+  curva (unas casi rectas, otras muy abiertas), girando sobre sí misma y dejando una micro estela de
+  polvo mágico; al llegar revientan en polvo verde oscuro con destellos.
 - **Regla eléctrica**: en todo ataque eléctrico la electricidad termina buscando la tierra. El Trueno
   también la usa: tras cada golpe, la descarga baja por el objetivo y repta por el suelo.
 - `RadioLanzador` (como `RadioObjetivo`): radio del cuerpo del lanzador; Impactrueno y Tornado lo usan
