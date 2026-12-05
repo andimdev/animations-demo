@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b0fevwumt13xk"]
+
+[ext_resource type="Script" uid="uid://com5ih4p37840" path="res://demo/Batalla.cs" id="1_batalla"]
+
+[node name="Batalla" type="Node3D" unique_id=1276161273]
+script = ExtResource("1_batalla")
