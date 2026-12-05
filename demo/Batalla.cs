@@ -15,6 +15,16 @@ public partial class Batalla : Node3D
 {
 	const float Separacion = 10f;
 
+	/// <summary>
+	/// Ataques que no salen en la demo (ya están terminados y siguen en el catálogo y en el código).
+	/// Edítalo en el inspector para volver a mostrarlos.
+	/// </summary>
+	[Export] public string[] OcultosEnDemo = { "lanzallamas", "trueno", "rayo_hielo" };
+
+	private System.Collections.Generic.List<InfoAtaque> _enDemo;
+	private System.Collections.Generic.List<InfoAtaque> EnDemo => _enDemo ??=
+		System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(Catalogo.Todos, i => System.Array.IndexOf(OcultosEnDemo, i.Id) < 0));
+
 	private readonly RandomNumberGenerator _rng = new();
 	private Combatiente[] _luchadores;
 	private int _turno;
@@ -186,7 +196,7 @@ public partial class Batalla : Node3D
 		col.AddChild(abajo);
 		// Un grupo por tipo con sus ataques; todo sale del Catalogo, así que un ataque nuevo
 		// aparece aquí solo con registrarlo con [Ataque].
-		var ataques = Catalogo.Todos;
+		var ataques = EnDemo;
 		_botones = new Button[ataques.Count];
 		VBoxContainer grupo = null;
 		TipoElemental? tipoGrupo = null;
@@ -258,9 +268,9 @@ public partial class Batalla : Node3D
 
 	private void IntentarAtaque(int indice)
 	{
-		if (indice >= Catalogo.Todos.Count) return;
+		if (indice >= EnDemo.Count) return;
 		if (_ocupado || Terminada || (_turno == 1 && _chkCpu.ButtonPressed)) return;
-		_ = Atacar(Catalogo.Todos[indice]);
+		_ = Atacar(EnDemo[indice]);
 	}
 
 	private async Task Atacar(InfoAtaque info)
@@ -326,7 +336,7 @@ public partial class Batalla : Node3D
 	{
 		await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
 		if (_ocupado || Terminada || _turno != 1 || !_chkCpu.ButtonPressed) return;
-		await Atacar(Catalogo.Todos[_rng.RandiRange(0, Catalogo.Todos.Count - 1)]);
+		await Atacar(EnDemo[_rng.RandiRange(0, EnDemo.Count - 1)]);
 	}
 
 	private void Reiniciar()

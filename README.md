@@ -8,12 +8,14 @@ sin simulación de fluidos, pensados para un fan game por turnos. Incluye una ba
 1. Abre Godot 4.7 (versión **.NET / C#**) y carga esta carpeta (`project.godot`).
 2. Pulsa **Build** (el martillo, arriba a la derecha) o directamente **F5**: compila y abre `demo/batalla.tscn`.
 3. En la batalla:
-   - Los botones salen solos del catálogo, agrupados por tipo. Ahora: **1** Ascuas y **2** Lanzallamas
-     (Fuego), **3** Impactrueno y **4** Trueno (Eléctrico), **5** Rayo Hielo (Hielo) y **6** Tornado
-     (Volador). Las teclas 1..9 siguen el orden de los botones.
+   - Los botones salen solos del catálogo, agrupados por tipo. Ahora: **1** Tri Ataque (Normal),
+     **2** Ascuas (Fuego), **3** Impactrueno (Eléctrico), **4** A Bocajarro (Lucha), **5** Tornado
+     (Volador) y **6** Bola Sombra (Fantasma). Las teclas 1..9 siguen el orden de los botones.
+   - Lanzallamas, Trueno y Rayo Hielo siguen en el catálogo y en el juego, pero la demo los oculta con
+     la lista `OcultosEnDemo` de `Batalla` (se puede editar desde el inspector del nodo de la batalla).
    - Cada ataque sortea **tamaño, intensidad y velocidad entre 1 y 2** (se muestran arriba).
    - **Rival CPU** (activado por defecto): el cilindro elige solo. Desactívalo para controlar a los dos.
-   - **C** hace que el próximo Trueno sea crítico (fuerza el segundo y el tercer trueno) para verlo.
+   - **C** hace que el próximo Trueno sea crítico (solo si quitas "trueno" de `OcultosEnDemo`).
    - **R** reinicia al terminar.
 
 Requiere el SDK de .NET 8 instalado (el mismo que usa Godot .NET).
@@ -67,6 +69,9 @@ public partial class Trueno : AtaqueEnFases { ... }
 | Trueno | nube, grosor del canal, chispas, quemadura | brillo, nº de ramas (2..8) y de descargas (1..4), luz | formación de la nube, líder y descargas más rápidas |
 | Ascuas | bola, explosión, humo y quemadura | brillo, llamas, chispas, brasas, luz, distorsión | carga, vuelo y explosión más rápidos (el humo también se va antes) |
 | Impactrueno | grosor de los rayos, alcance de los arcos por el suelo | nº de rayos (3..5) y de arcos a tierra, brillo, chispas | carga del cuerpo, descarga y toma de tierra más rápidas |
+| A Bocajarro | ancho de las ráfagas, estallidos y polvo | brillo, chispas, luz y sacudida (25..40 golpes siempre) | la andanada entera dura menos |
+| Tri Ataque | bola de la boca, grosor de los haces, explosiones | brillo de la bola y los haces, partículas, luz | carga, salida de los haces y choque más rápidos |
+| Bola Sombra | bola, esfera de tiniebla, jirones | arcos violetas, motas, chispas, luz | formación, disparo y disolución más rápidos |
 | Tornado | alto y ancho del embudo, polvo, envergadura de las alas | densidad del polvo y de los escombros, opacidad | aleteo, giro y disolución más rápidos |
 
 ## Crear ataques nuevos
@@ -97,6 +102,8 @@ ataques/
     <tipo>/                 una carpeta por tipo (fuego, agua, electrico, hielo…)
       comun/                piezas y shaders que comparten los ataques de ese tipo
       <ataque>/             un ataque: su .cs, su .tscn y sus shaders propios
+    normal/
+      tri_ataque/           TriAtaque.cs, TriAtaque.tscn, nucleo_inestable.gdshader, haz_tri.gdshader
     fuego/
       comun/                bola_fuego.gdshader (bola de fuego que se estira en cola)
       ascuas/               Ascuas.cs, Ascuas.tscn
@@ -109,9 +116,15 @@ ataques/
                             TomaDeTierra.cs (la descarga baja al suelo y repta por el terreno)
       impactrueno/          Impactrueno.cs, Impactrueno.tscn
       trueno/               Trueno.cs, Trueno.tscn, nube.gdshader
+    lucha/
+      a_bocajarro/          ABocajarro.cs, ABocajarro.tscn, rafaga_golpe.gdshader, impacto_golpe.gdshader
     volador/
       comun/                Aleteo.cs (aleteo de alas con rayas de aire y plumas)
       tornado/              Tornado.cs, Tornado.tscn, embudo.gdshader
+    fantasma/
+      comun/                tiniebla.gdshader (materia oscura que se arremolina y se disuelve)
+                            aura_sombra.gdshader (aura morada en llamas alrededor de una esfera)
+      bola_sombra/          BolaSombra.cs, BolaSombra.tscn
 demo/
   batalla.tscn  Batalla.cs  Combatiente.cs
 ```
@@ -149,6 +162,24 @@ id igual que la carpeta del ataque. Las carpetas de los otros tipos se crean cua
 - **Tornado**: Cyclone y Dust Devils: el lanzador aletea, el polvo empieza a girar bajo el rival,
   y un embudo de láminas de polvo en hélice lo envuelve, con escombros, rayas de viento y una falda
   de polvo; al final se adelgaza, se balancea y se borra de abajo arriba.
+- **A Bocajarro**: entre 25 y 40 ráfagas de aire muy rápidas (al azar en cada uso) que golpean al rival
+  en puntos distintos. Cada golpe sortea su tipo y su trayectoria: directo (jab / cruzado, recto),
+  gancho (sale abierto por un lado y entra en arco al costado), uppercut (nace abajo y sube a la
+  barbilla), golpe al cuerpo (gancho bajo) y mazazo (cae en arco desde arriba). La estela es una cinta
+  curva que sigue esa trayectoria (`TipoGolpe` en `ABocajarro.cs`) y termina en un estallido en
+  estrella con anillo, chispas y polvo, una sacudida pequeña y un golpe de luz. El último golpe es doble
+  y levanta polvo bajo el rival. No anima puños ni mueve al atacante.
+- **Tri Ataque**: hecho desde cero (no reutiliza Lanzallamas, Rayo Hielo ni Impactrueno). Una bola de luz
+  con tres bandas de color crece en la boca hasta volverse inestable (tiembla, hierve, chispea y la luz
+  salta entre los tres colores) y revienta en tres haces que salen de lados distintos: columna de fuego,
+  rayo de hielo facetado y rayo eléctrico en zigzag. Cada uno golpea por separado (arriba, abajo a un
+  lado y abajo al otro) y explota en sus propias partículas frente al cuerpo. La parte eléctrica también
+  baja a tierra.
+- **Bola Sombra**: una bola de tiniebla negra con vetas moradas, aura
+  violeta en llamas y arcos violetas crece frente al lanzador mientras absorbe jirones y motas; sale a
+  gran velocidad dejando jirones, estalla contra el rival (fogonazo violeta, onda, chispas), lo sumerge
+  en una esfera de tiniebla con arcos que reptan por ella y al final la esfera se disuelve en una
+  explosión de partículas oscuras, trozos negros y motas que flotan.
 - **Regla eléctrica**: en todo ataque eléctrico la electricidad termina buscando la tierra. El Trueno
   también la usa: tras cada golpe, la descarga baja por el objetivo y repta por el suelo.
 - `RadioLanzador` (como `RadioObjetivo`): radio del cuerpo del lanzador; Impactrueno y Tornado lo usan

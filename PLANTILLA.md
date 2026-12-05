@@ -117,6 +117,17 @@ Sin olvidar el `[Ataque(...)]` encima de la clase (punto 0).
   de viento. Lo que gira (un tornado) va en emisores con `LocalCoords = true` dentro de un nodo que
   rota cada fotograma. Si el lanzador vuela, usa `Aleteo`.
 - **Hielo**: lo que se congela no aparece de golpe: crece, guarda la luz y estalla en esquirlas.
+- **Lucha**: golpes secos y muchos. Una ráfaga de aire = estela corta que llega en ~0,08 s + estallido en
+  estrella con anillo + chispas y polvo + sacudida pequeña. Para decenas de golpes no crees un nodo por
+  golpe: usa una reserva fija de huecos que se reciclan (`A Bocajarro` usa 10) y relanza sus emisores
+  de un solo disparo con `Restart()`. El último golpe, más grande, cierra la andanada.
+- **Normal**: energía pura y blanca que puede llevar los colores de otros tipos sin copiar sus ataques.
+  Si varios haces salen a la vez, hazlos salir de lados distintos de la fuente para que se lean por
+  separado, y baja la energía de cada uno: sumados en modo aditivo se queman en blanco.
+- **Fantasma**: oscuridad que tapa (mezcla normal, `tiniebla.gdshader` de `fantasma/comun`) rodeada de un
+  aura morada aditiva (`aura_sombra.gdshader`). Dale a la tiniebla `SortingOffset` mayor que al aura para
+  que el núcleo quede negro y el aura brille solo por el borde. Los arcos violetas son `RayoElectrico`
+  con energía baja (≈2·K) y halo estrecho, o se comen la oscuridad. Se disuelve con el parámetro `disolver`.
 
 ## 6. Texturas (opcional)
 
