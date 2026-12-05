@@ -47,20 +47,20 @@ aplica el daño ahí) y llama a `AlImpactar()`.
 [Ataque("mi_ataque", TipoElemental.Fuego, Nombre = "Mi Ataque")]
 public partial class MiAtaque : AtaqueEnFases
 {
-    protected override Fases Configurar()
-    {
-        // C trae todo: C.Origen, C.Destino, C.Choque (la superficie del objetivo), C.Dir,
-        // C.Alcance, C.Eje (base con +Y hacia el objetivo), C.Suelo, C.S, C.K, C.V
-        // Aquí se crean las capas (ver punto 3).
-        return new Fases { Carga = 0.3f, Viaje = C.Alcance / 12f, Sostener = 0.5f, Disipar = 0.4f, Residuo = 1f };
-    }
-    protected override void AlCambiarFase(Fase f) { /* encender y apagar emisores */ }
-    protected override void Cargar(float t01) { }
-    protected override void Viajar(float t01) { }
-    protected override void AlImpactar() { /* ráfagas del golpe */ }
-    protected override void Sostener(float t01) { }
-    protected override void Disipar(float t01) { }
-    protected override void CadaFotograma(float T) { /* lo que dura varias fases */ }
+	protected override Fases Configurar()
+	{
+		// C trae todo: C.Origen, C.Destino, C.Choque (la superficie del objetivo), C.Dir,
+		// C.Alcance, C.Eje (base con +Y hacia el objetivo), C.Suelo, C.S, C.K, C.V
+		// Aquí se crean las capas (ver punto 3).
+		return new Fases { Carga = 0.3f, Viaje = C.Alcance / 12f, Sostener = 0.5f, Disipar = 0.4f, Residuo = 1f };
+	}
+	protected override void AlCambiarFase(Fase f) { /* encender y apagar emisores */ }
+	protected override void Cargar(float t01) { }
+	protected override void Viajar(float t01) { }
+	protected override void AlImpactar() { /* ráfagas del golpe */ }
+	protected override void Sostener(float t01) { }
+	protected override void Disipar(float t01) { }
+	protected override void CadaFotograma(float T) { /* lo que dura varias fases */ }
 }
 ```
 
@@ -82,7 +82,9 @@ Sin olvidar el `[Ataque(...)]` encima de la clase (punto 0).
 | `Ancla(nombre, pos)` | un nodo colocado y orientado hacia el objetivo |
 | `LuzViva(pos, color, alcance, parpadeo, vaivén)` | luz con parpadeo por ruido; solo fijas `.Energia` |
 | `new RayoElectrico(...)` | un rayo eléctrico completo (núcleo y halo); fijas `.Estado(...)` en cada fotograma |
-| `tipos/<tipo>/comun/` | piezas de un tipo: `electrico/comun` (`RayoElectrico`), `hielo/comun` (`cristal_hielo`) |
+| `tipos/<tipo>/comun/` | piezas de un tipo: `electrico/comun` (`RayoElectrico`, `TomaDeTierra`), `hielo/comun` (`cristal_hielo`), `fuego/comun` (`bola_fuego`), `volador/comun` (`Aleteo`) |
+| `new TomaDeTierra(...)` | **obligatoria en ataques eléctricos**: la descarga baja del cuerpo al suelo, repta por el terreno, chispas y quemadura. `Disparar(T)` al llegar la descarga, `Actualizar(T, fin)` cada fotograma |
+| `new Aleteo(...)` | aleteo de alas a los lados del lanzador (rayas de aire y plumas). `Actualizar(t)` mientras aletea, `Parar()` |
 | Shaders de cada ataque (`chorro_fuego`, `rayo_hielo`, `nube`) | en la carpeta de su ataque, para reutilizar o copiar |
 
 ## 4. Reglas que dan el acabado
@@ -102,7 +104,21 @@ Sin olvidar el `[Ataque(...)]` encima de la clase (punto 0).
 8. **Y por último, cosas que el juego decide**: `Sacudida` para la cámara y `Destello` para la
    pantalla. Pide como mucho tres destellos por ataque.
 
-## 5. Texturas (opcional)
+## 5. Matices por tipo
+
+- **Eléctrico**: la electricidad siempre busca la tierra, y tiene que verse. Todo ataque eléctrico
+  termina con `TomaDeTierra` sobre lo que golpeó (o sobre el lanzador, si la descarga se queda en él):
+  arcos que bajan al suelo, arcos que reptan por el terreno, chispas que se dispersan y una quemadura
+  de Lichtenberg. Los rayos se hacen con `RayoElectrico`; para que crepiten, cámbiales la semilla cada
+  pocos fotogramas en vez de mover sus extremos.
+- **Fuego**: humo que se desvanece del todo antes de que acabe el ataque (que `Residuo` cubra su vida),
+  temperaturas de cuerpo negro (`Capas.Llama`) y una quemadura en el suelo.
+- **Volador**: el aire no se ve; se muestra con lo que arrastra (polvo, escombros, plumas) y con rayas
+  de viento. Lo que gira (un tornado) va en emisores con `LocalCoords = true` dentro de un nodo que
+  rota cada fotograma. Si el lanzador vuela, usa `Aleteo`.
+- **Hielo**: lo que se congela no aparece de golpe: crece, guarda la luz y estalla en esquirlas.
+
+## 6. Texturas (opcional)
 
 Todo está hecho con ruido procedural dentro de Godot, así que no necesitas texturas. Si más
 adelante quieres flipbooks de humo o fuego, estas fuentes son gratuitas. Revisa la licencia de

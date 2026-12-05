@@ -8,8 +8,9 @@ sin simulación de fluidos, pensados para un fan game por turnos. Incluye una ba
 1. Abre Godot 4.7 (versión **.NET / C#**) y carga esta carpeta (`project.godot`).
 2. Pulsa **Build** (el martillo, arriba a la derecha) o directamente **F5**: compila y abre `demo/batalla.tscn`.
 3. En la batalla:
-   - Los botones salen solos del catálogo, agrupados por tipo. Ahora: **1** Lanzallamas (Fuego),
-     **2** Trueno (Eléctrico), **3** Rayo Hielo (Hielo). Las teclas 1..9 siguen el orden de los botones.
+   - Los botones salen solos del catálogo, agrupados por tipo. Ahora: **1** Ascuas y **2** Lanzallamas
+     (Fuego), **3** Impactrueno y **4** Trueno (Eléctrico), **5** Rayo Hielo (Hielo) y **6** Tornado
+     (Volador). Las teclas 1..9 siguen el orden de los botones.
    - Cada ataque sortea **tamaño, intensidad y velocidad entre 1 y 2** (se muestran arriba).
    - **Rival CPU** (activado por defecto): el cilindro elige solo. Desactívalo para controlar a los dos.
    - **C** hace que el próximo Trueno sea crítico (fuerza el segundo y el tercer trueno) para verlo.
@@ -64,6 +65,9 @@ public partial class Trueno : AtaqueEnFases { ... }
 | Lanzallamas | ancho de la columna, tamaño de las llamas y del humo | densidad de llamas, brillo, brasas, luz, distorsión | todo el chorro va y dura en proporción (1 / velocidad) |
 | Rayo Hielo | grosor del rayo, cristales de la celosía, jaula y escarcha | brillo, nº de picos, motas, esquirlas | carga, viaje, congelación y rotura más rápidas |
 | Trueno | nube, grosor del canal, chispas, quemadura | brillo, nº de ramas (2..8) y de descargas (1..4), luz | formación de la nube, líder y descargas más rápidas |
+| Ascuas | bola, explosión, humo y quemadura | brillo, llamas, chispas, brasas, luz, distorsión | carga, vuelo y explosión más rápidos (el humo también se va antes) |
+| Impactrueno | grosor de los rayos, alcance de los arcos por el suelo | nº de rayos (3..5) y de arcos a tierra, brillo, chispas | carga del cuerpo, descarga y toma de tierra más rápidas |
+| Tornado | alto y ancho del embudo, polvo, envergadura de las alas | densidad del polvo y de los escombros, opacidad | aleteo, giro y disolución más rápidos |
 
 ## Crear ataques nuevos
 
@@ -94,13 +98,20 @@ ataques/
       comun/                piezas y shaders que comparten los ataques de ese tipo
       <ataque>/             un ataque: su .cs, su .tscn y sus shaders propios
     fuego/
+      comun/                bola_fuego.gdshader (bola de fuego que se estira en cola)
+      ascuas/               Ascuas.cs, Ascuas.tscn
       lanzallamas/          Lanzallamas.cs, Lanzallamas.tscn, chorro_fuego.gdshader
     hielo/
       comun/                cristal_hielo.gdshader (cristales con refracción)
       rayo_hielo/           RayoHielo.cs, RayoHielo.tscn, rayo_hielo.gdshader
     electrico/
       comun/                RayoElectrico.cs + rayo_electrico.gdshader (rayo de Bolts.js)
+                            TomaDeTierra.cs (la descarga baja al suelo y repta por el terreno)
+      impactrueno/          Impactrueno.cs, Impactrueno.tscn
       trueno/               Trueno.cs, Trueno.tscn, nube.gdshader
+    volador/
+      comun/                Aleteo.cs (aleteo de alas con rayas de aire y plumas)
+      tornado/              Tornado.cs, Tornado.tscn, embudo.gdshader
 demo/
   batalla.tscn  Batalla.cs  Combatiente.cs
 ```
@@ -128,5 +139,19 @@ id igual que la carpeta del ataque. Las carpetas de los otros tipos se crean cua
 - **Rayo Hielo**: primero una bolita helada se carga frente a la boca; cuando está cargada sale el haz.
   Los picos de hielo crecen alrededor del enemigo medio segundo después del impacto, el haz se congela
   en una celosía de cristales y todo estalla en mil pedazos.
+
+- **Ascuas**: el Fireball (bola en forma de gota cuyo ruido corre hacia la cola, lenguas, brasas
+  y humo detrás; al chocar, bola de fuego que se expande y sube, chispas, onda de choque y humo).
+  Se carga en la boca, se escupe y deja una estela de humo que se desvanece del todo.
+- **Impactrueno**: los arcos de Ball Lightning y el canal de Thunderstrike. El cuerpo del lanzador se
+  carga (arcos por su superficie, chispas, aura), varios rayos crepitan hasta el rival y lo envuelven,
+  y luego toda la carga baja a tierra y repta por el terreno (pieza `TomaDeTierra`).
+- **Tornado**: Cyclone y Dust Devils: el lanzador aletea, el polvo empieza a girar bajo el rival,
+  y un embudo de láminas de polvo en hélice lo envuelve, con escombros, rayas de viento y una falda
+  de polvo; al final se adelgaza, se balancea y se borra de abajo arriba.
+- **Regla eléctrica**: en todo ataque eléctrico la electricidad termina buscando la tierra. El Trueno
+  también la usa: tras cada golpe, la descarga baja por el objetivo y repta por el suelo.
+- `RadioLanzador` (como `RadioObjetivo`): radio del cuerpo del lanzador; Impactrueno y Tornado lo usan
+  para cargar el cuerpo y colocar las alas.
 
 Ver `CREDITOS.md` para las licencias.

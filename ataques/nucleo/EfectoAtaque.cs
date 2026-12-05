@@ -26,6 +26,11 @@ public abstract partial class EfectoAtaque : Node3D
 	[Export] public bool LiberarAlTerminar = true;
 	/// <summary>Radio del objetivo: los ataques que chocan se detienen en su superficie.</summary>
 	[Export] public float RadioObjetivo = 0.6f;
+	/// <summary>
+	/// Radio del cuerpo del lanzador. El origen es su boca; los ataques que cargan el cuerpo
+	/// (Impactrueno) suponen su centro a RadioLanzador + 0.15 m detrás del origen.
+	/// </summary>
+	[Export] public float RadioLanzador = 0.6f;
 
 	[ExportGroup("Vista previa en el editor")]
 	[Export] public bool ProbarAlIniciar = false;

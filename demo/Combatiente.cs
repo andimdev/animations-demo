@@ -81,6 +81,13 @@ public partial class Combatiente : Node3D
 			_mat.AlbedoColor = ColorBase.Darkened(0.6f);
 			_tween.TweenProperty(_mat, "albedo_color", ColorBase, 2.5f).SetDelay(1.2f);
 		}
+		else if (tipo == TipoElemental.Volador)
+		{
+			// el tornado lo hace girar y lo levanta un poco
+			_tween.TweenProperty(_cuerpo, "rotation:y", _cuerpo.Rotation.Y + Mathf.Tau * 2f, 2f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+			_tween.TweenProperty(_cuerpo, "position:y", _posCuerpo.Y + 0.35f, 1f).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+			_tween.Chain().TweenProperty(_cuerpo, "position:y", _posCuerpo.Y, 0.6f).SetTrans(Tween.TransitionType.Bounce).SetEase(Tween.EaseType.Out);
+		}
 		_tween.Chain().TweenProperty(_cuerpo, "position", _posCuerpo, 0.35f).SetTrans(Tween.TransitionType.Elastic).SetEase(Tween.EaseType.Out);
 		if (Vida == 0)
 			_tween.Chain().TweenProperty(_cuerpo, "scale", new Vector3(1.2f, 0.15f, 1.2f), 0.5f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.In);

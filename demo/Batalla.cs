@@ -276,6 +276,7 @@ public partial class Batalla : Node3D
 
 		var fx = info.Crear();
 		fx.RadioObjetivo = defensor.Radio;
+		fx.RadioLanzador = atacante.Radio;
 		AddChild(fx);
 		var dir = (defensor.GlobalPosition - atacante.GlobalPosition);
 		dir.Y = 0;

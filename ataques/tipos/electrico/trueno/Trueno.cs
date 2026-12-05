@@ -70,6 +70,7 @@ public partial class Trueno : AtaqueEnFases
 	private float _tCritico = -1f, _destelloCarga;
 	private int _destellosPantalla;
 	private Vector3 _sueloGolpe;
+	private TomaDeTierra _tierra;
 
 	protected override Vector3 CalcularChoque(Vector3 origen, Vector3 destino, Vector3 dir, float dist) => destino;
 
@@ -200,6 +201,11 @@ public partial class Trueno : AtaqueEnFases
 			}
 		}
 
+		// toda descarga busca la tierra: baja por el cuerpo del objetivo y repta por el suelo
+		var centroCuerpo = new Vector3(C.Destino.X, (C.Destino.Y + C.Suelo) * 0.5f, C.Destino.Z);
+		_tierra = new TomaDeTierra(this, Rng, centroCuerpo, RadioObjetivo, C.Suelo, s, k, ColNucleo, ColHalo,
+			bajan: 3, reptan: 5, alcance: 2.2f, conMarca: false) { Duracion = 1.1f };
+
 		float radioQ = (CayoCritico ? 3.6f : 1.8f) * s;
 		_marca = Capas.MarcaSuelo(this, _sueloGolpe + Vector3.Up * 0.012f, new Vector2(radioQ * 2f, radioQ * 2f), Vector3.Forward, 1,
 			new Color(0.03f, 0.03f, 0.035f), Colors.Black, new Color(0.55f, 0.6f, 1f), Rng.RandfRange(0f, 100f));
@@ -273,6 +279,7 @@ public partial class Trueno : AtaqueEnFases
 	protected override void CadaFotograma(float T)
 	{
 		float k = C.K, s = C.S;
+		_tierra.Actualizar(T, F.Total);
 		float maxE = 0f;
 		Descarga activa = null;
 		foreach (var d in _descargas)
@@ -406,6 +413,8 @@ public partial class Trueno : AtaqueEnFases
 		bool primero = n == 1;
 		if (!primero)
 			d.R.Ambos("semilla_ramas", Rng.RandiRange(1, 1 << 23));   // re-descarga: mismo canal, ramas nuevas
+		if (primero && d.Numero == 1)
+			_tierra.Disparar(d.Inicio + d.Lider);
 		if (primero && _destellosPantalla < 3)
 		{
 			_destellosPantalla++;
